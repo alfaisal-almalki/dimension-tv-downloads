@@ -1,0 +1,32 @@
+name: Publish verified DIMENSION 0.13 beta
+on:
+  push:
+    branches: [publish-0.13-beta]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reassemble and atomically publish verified signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat stage/part-0.bin stage/part-1.bin stage/part-2.bin stage/part-3.bin > "$RUNNER_TEMP/DIMENSION-TV-latest.apk"
+          echo "2bb345d040308abf10785a7ca05fae846b4fa3c2d4f16b5223f2552aac73946d  $RUNNER_TEMP/DIMENSION-TV-latest.apk" | sha256sum -c -
+          cp stage/update.json "$RUNNER_TEMP/update.json"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "e59d9d1cee27f15965405b7ef7f71634f393f772"
+          git checkout --detach origin/main
+          cp "$RUNNER_TEMP/DIMENSION-TV-latest.apk" DIMENSION-TV-latest.apk
+          cp "$RUNNER_TEMP/update.json" update.json
+          git config user.name "FEIM STUDIO"
+          git config user.email "feimstudiosa@gmail.com"
+          git add DIMENSION-TV-latest.apk update.json
+          git commit -m "Publish DIMENSION TV 0.13 beta signed redesign and release notes"
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
