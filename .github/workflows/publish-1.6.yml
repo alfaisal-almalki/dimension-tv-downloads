@@ -1,0 +1,37 @@
+name: Publish DIMENSION 1.6 verified APK
+on:
+  push:
+    branches: [publish-1.6-1019]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reassemble and verify signed build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find .publish -type f -name 'part-*' | wc -l)" -eq 18
+          cat .publish/part-* > "$RUNNER_TEMP/DIMENSION-TV-latest.apk"
+          test "$(stat -c%s "$RUNNER_TEMP/DIMENSION-TV-latest.apk")" -eq 32398949
+          echo '25fee5a848650f147743c6e730f7f639c3ac9ae1d9669c8cf2b7b7af281f6fae  '"$RUNNER_TEMP/DIMENSION-TV-latest.apk" | sha256sum -c -
+          cp .publish/update.json "$RUNNER_TEMP/update.json"
+      - name: Publish atomically onto existing stable download path
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '96d6a6a2d7b767ed85149cac1d16d2157635a9a1'
+          git checkout --detach origin/main
+          cp "$RUNNER_TEMP/DIMENSION-TV-latest.apk" DIMENSION-TV-latest.apk
+          cp "$RUNNER_TEMP/update.json" update.json
+          git config user.name "FEIM STUDIO Release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DIMENSION-TV-latest.apk update.json
+          git commit -m "Publish signed DIMENSION 1.6 games update"
+          git push origin HEAD:main
+          test "$(git rev-parse HEAD:DIMENSION-TV-latest.apk)" = '966eaee09a1153cecc56d05c9f412860d52d60bb'
