@@ -1,0 +1,32 @@
+name: Publish signed DIMENSION 2.0
+on:
+  push:
+    branches: [publish-2.0-1020]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate and publish
+        run: |
+          set -euo pipefail
+          test "$(find .publish -name 'part-*' | wc -l)" -eq 19
+          cat .publish/part-* > "$RUNNER_TEMP/DIMENSION-TV-latest.apk"
+          test "$(stat -c %s "$RUNNER_TEMP/DIMENSION-TV-latest.apk")" -eq 33297204
+          echo "540f6c605b6b40a129fc63f1490255cf2ec4090b1ab0f5215406c8fa1af299c0  $RUNNER_TEMP/DIMENSION-TV-latest.apk" | sha256sum -c -
+          cp .publish/update.json "$RUNNER_TEMP/update.json"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '2c5b86fa7d6c23d7ff8e8c48c91338b0162f9bdf'
+          git checkout --detach origin/main
+          cp "$RUNNER_TEMP/DIMENSION-TV-latest.apk" DIMENSION-TV-latest.apk
+          cp "$RUNNER_TEMP/update.json" update.json
+          git config user.name "FEIM STUDIO"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DIMENSION-TV-latest.apk update.json
+          git commit -m "Release DIMENSION 2.0 signed update"
+          test "$(git rev-parse HEAD:DIMENSION-TV-latest.apk)" = '39e1135da7ac19f01f650cabacc20fa92008b813'
+          git push origin HEAD:main
