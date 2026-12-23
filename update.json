@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "packageId": "com.feimstudio.dimension",
-  "versionCode": 3017,
+  "versionCode": 3018,
   "versionName": "2.1",
   "releasedAt": "",
-  "sha256": "0b8ec41e6434ed152ea73157912c58de8992f7a3c883f630cdf67dc0f23872df",
+  "sha256": "3920d7c02cf3dfc5e85daa3139389462925fd5966708550a4a573f98f76de4a6",
   "notes": [
     "تحديث DIMENSION TV 2.1"
   ]
