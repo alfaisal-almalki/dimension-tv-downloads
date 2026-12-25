@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "packageId": "com.feimstudio.dimension",
-  "versionCode": 3025,
+  "versionCode": 3027,
   "versionName": "2.2",
   "releasedAt": "",
-  "sha256": "2f9c502c91785990dd9fcb4bcacd70498478d5085f403ac0877e5089c93316ec",
+  "sha256": "8a6f1f48caf5619ded7b34e5e15fd30f9434ab6213e7620092419ef0ac8c55eb",
   "notes": [
     "إيقاف مؤقت لمحركات الألعاب والصوت والرسوم عند الخروج من التطبيق، واستئنافها عند العودة لتقليل استهلاك موارد التلفزيون.",
     "تحسين استقرار دورة حياة الألعاب في الخلفية.",
